@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/build-clon-ai-pro.yml"
       - "app/**"
+      - "docs/**"
       - "*.gradle.kts"
       - "gradle.properties"
 
