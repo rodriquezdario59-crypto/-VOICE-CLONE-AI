@@ -1,3 +1,5 @@
+> **Estado actualizado 2026-11-29:** la selección anterior de Qwen3-TTS quedó invalidada porque el usuario confirma que ya se probó y no funcionó. No volver a tratar Qwen como motor pendiente. La evaluación vigente de alternativas y las puertas de validación están en [docs/ENGINE_SELECTION_STATUS_2026-11-29.md](docs/ENGINE_SELECTION_STATUS_2026-11-29.md). Este documento se conserva como registro histórico de la evaluación del 27 de noviembre, no como decisión actual.
+
 # Evaluación técnica del motor para CLON AI PRO
 
 Fecha de revisión: 2026-11-27
