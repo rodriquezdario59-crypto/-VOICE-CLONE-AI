@@ -30,7 +30,7 @@ Official upstream:
 
 ## Architecture decision
 
-Use the native ggml runtime as the preferred Android integration candidate, behind a Kotlin interface. Do not embed the hosted playground, call Zyphra Cloud, or make WebGPU the sole runtime. Keep the current local Android TTS path as an explicitly labelled fallback while native inference is unavailable.
+Keep the native ggml runtime as a secondary Android feasibility candidate, behind a Kotlin interface. It is not the selected engine and must not displace the Spanish Pocket TTS ARM64 validation spike unless that spike fails. Do not embed the hosted playground, call Zyphra Cloud, or make WebGPU the sole runtime. Keep the current local Android TTS path as an explicitly labelled fallback while native inference is unavailable.
 
 Proposed layers:
 1. Kotlin UI and existing voice-library persistence.
