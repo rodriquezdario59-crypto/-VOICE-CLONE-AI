@@ -68,3 +68,24 @@ Decisión: conservar como alternativa técnica secundaria si Pocket TTS no super
 ## Criterio de honestidad del proyecto
 
 Hasta que exista una prueba física satisfactoria en el teléfono objetivo, Pocket TTS, ZONOS3 y cualquier otra opción se etiquetarán como candidatos. No llamar a la aplicación «clonación offline funcional» basándose únicamente en una compilación APK o en pruebas de emulador.
+
+
+## Hallazgo crítico adicional — acceso a los pesos de clonación
+
+La ficha oficial de Kyutai en Hugging Face confirma que el modelo completo `kyutai/pocket-tts` está bajo CC-BY-4.0, pero es un repositorio gated: antes de descargar sus archivos hay que iniciar sesión y aceptar las condiciones de uso. Las condiciones prohíben clonar voces sin consentimiento explícito y legal, así como usos engañosos. Esto no es un pago ni una suscripción, pero sí requiere aceptación individual de los términos y acceso autorizado a los pesos.
+
+La variante `kyutai/pocket-tts-without-voice-cloning` no sirve para nuestra función principal: aunque permite TTS con voces predefinidas, no incluye los componentes necesarios para clonar una referencia WAV. No debemos construir CLON AI PRO con esa variante creyendo que soporta clonación.
+
+Fuentes oficiales:
+- https://huggingface.co/kyutai/pocket-tts
+- https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+
+Implicación para el prototipo:
+- El paquete español de prueba debe generarse/importarse usando el checkpoint completo autorizado con encoder de voz, no el checkpoint sin clonación.
+- No redistribuir pesos gated dentro del APK ni en un ZIP público. La app debe permitir que el usuario importe el paquete que obtuvo legalmente, o estudiar una descarga autenticada que respete las condiciones de Kyutai.
+- El repositorio Android comunitario declara que exporta paquetes FP32/INT8 y que rechaza la ruta de fallback sin pesos de clonación; esto se debe verificar con un paquete español real antes de integrar.
+- La aceptación de términos y el acceso a pesos no deben confundirse con una garantía de rendimiento en el Galaxy S10+.
+
+## Estado tras esta revisión
+
+Pocket TTS sigue siendo el candidato mejor documentado para el siguiente spike, pero hay dos riesgos duros sin resolver: Android 12 físico no está en la matriz pública de pruebas y el checkpoint con clonación requiere acceso gated. La siguiente fase técnica debe comprobar primero que podemos obtener un paquete español completo autorizado y cargarlo en el runtime ARM64. Si falla cualquiera de esos dos puntos, detener la integración y volver a evaluar ZONOS3 u otro motor.
