@@ -1,37 +1,54 @@
-# CLON AI PRO
+# Natural Reader Neural (base Android)
 
-Aplicación Android nativa en desarrollo, con prioridad de funcionamiento local y una interfaz oscura. El objetivo de compatibilidad es Android 12 o superior; la compilación y el rendimiento deben verificarse en el dispositivo real.
+Aplicación Android nativa en Kotlin. Objetivo de compatibilidad: Android 8+ (minSdk 26), con pruebas prioritarias en Android 12 / Samsung Galaxy S10+.
 
-## Estado actual del proyecto
+## Funciones de esta edición 0.5.0
 
-La versión del repositorio conserva estas funciones:
+- Pantalla principal de lectura neuronal.
+- Motor local Android Text-to-Speech. Si Kokoro está instalado y seleccionado como motor TTS predeterminado en Ajustes de Android, la aplicación lo utiliza sin enviar el texto a Internet.
+- Acceso a los ajustes de Texto a voz para elegir motor y voz instalada.
+- Integración opcional con TaskAGI HyperVoice V5 mediante HTTPS: POST `https://taskagi.net/api/hypervoice/v5/tts`.
+- Campo de API Key de sesión: la clave no se guarda en preferencias, archivos ni registros de la aplicación.
+- Dirección emocional por frase: modo automático o selección Alegre, Triste/Emotiva, Susurro, Enfadada, Asombro y Narrador sereno. Se convierten en etiquetas de interpretación compatibles documentadas por HyperVoice V5; no se leen como palabras.
+- Reproductor de audio remoto, detención de lectura y acceso a la biblioteca anterior de muestras.
+- Límite inicial de 3.000 caracteres por solicitud para evitar solicitudes excesivas y fallos de memoria.
 
-- Biblioteca local de referencias de voz WAV/MP3 con nombre, vista previa, selección y eliminación.
-- Grabación de audio desde el micrófono e importación desde el teléfono.
-- Exportación e importación de la biblioteca mediante ZIP.
-- Texto de hasta 3.000 caracteres.
-- Controles separados de velocidad y tono.
-- Generación y exportación WAV mediante Android TextToSpeech, cuando el motor instalado lo admite.
-- Integración opcional con Pocket TTS Android Engine como servicio TTS externo a esta aplicación.
+## TaskAGI
 
-## Limitación importante: clonación de voz
+La integración requiere una clave API propia de TaskAGI. El usuario la introduce en la pantalla cuando desea usar el motor remoto. No se incluye ninguna clave en el código ni en el APK. El uso está sujeto a las cuotas y límites de la cuenta TaskAGI; no se presenta como ilimitado ni necesariamente gratuito.
 
-Guardar o importar un WAV en la biblioteca **no clona por sí solo una voz**. En la versión actual, la referencia debe registrarse también dentro de Pocket TTS y luego vincularse con la voz que ese motor expone a Android TextToSpeech. La aplicación no puede leer directamente el almacenamiento privado de otra aplicación.
+Endpoint V5 utilizado:
+- `POST /api/hypervoice/v5/tts`
+- Bearer token en `Authorization`
+- JSON: `text`, `voice`, `speed`, `format=mp3`
+- Respuesta esperada: `audio_url` HTTPS.
 
-Esta versión tampoco incluye todavía una integración nativa de Qwen3-TTS. La integración Qwen está en evaluación técnica y no debe considerarse disponible hasta que el motor, el procesamiento de audio de referencia y la generación se integren en este proyecto y pasen pruebas en un teléfono ARM64 real.
+Las etiquetas inline documentadas incluyen `[whisper]`, `[sigh]`, `[angry]`, `[awe]` y `[laughs]`. El modo automático usa reglas locales sencillas; no es un análisis semántico profundo. Para estilos no soportados por una etiqueta documentada se mantiene la voz neutral.
 
-## Próxima integración evaluada: Qwen3-TTS
+## Kokoro local
 
-Se está evaluando el proyecto comunitario Qwen3 TTS Android y su runtime nativo qwen3-tts.cpp. La documentación del proyecto describe inferencia local por CPU, arquitectura arm64-v8a, Android 12 o superior, y modelos cuantizados Q4_K_M que pueden ocupar aproximadamente 1,2 GB en conjunto. Su clase nativa expone métodos para procesar WAV de referencia y extraer embeddings, pero su propio plan documenta que aún no tiene una interfaz de clonación completa y que falta validación en dispositivos reales.
+La app no redistribuye ni instala modelos Kokoro. Android debe tener instalado el motor Kokoro y configurarlo como motor preferido en Ajustes > Administración general > Texto a voz (la ruta exacta puede variar). La aplicación llama al motor TTS seleccionado por Android. Si otro motor está seleccionado, se utilizará ese motor.
 
-Por tanto, Qwen es un candidato técnico prometedor, no una promesa de rendimiento o calidad en este teléfono. Antes de adoptarlo se deben comprobar compatibilidad, memoria disponible, temperatura, tiempo de generación, calidad del español y condiciones de licencia de todos los componentes y pesos del modelo.
+## Seguridad y privacidad
 
-Consulta [ENGINE_EVALUATION.md](ENGINE_EVALUATION.md) para el análisis y los criterios de aceptación.
+- TaskAGI solo se invoca cuando el usuario pulsa el botón de generación remota.
+- El texto enviado a TaskAGI sale del dispositivo; el modo local no lo envía.
+- La API Key se mantiene solo en memoria durante la sesión y se descarta al cerrar la pantalla.
+- No se registra el contenido del texto ni la clave API.
+- Se utiliza HTTPS y se rechazan URLs de audio que no sean HTTPS.
 
 ## Compilación
 
-La compilación automatizada de CLON AI PRO construye el código de este repositorio, no una aplicación ajena renombrada. El workflow de GitHub Actions publica una APK de depuración como artefacto temporal.
+GitHub Actions compila el proyecto real de este repositorio y publica una APK debug como artefacto temporal. La APK de depuración utiliza el sufijo de paquete `.debug`; para instalarla junto a la edición previa no habrá conflicto de paquete, pero no sustituye una APK release firmada.
 
-## Privacidad y consentimiento
+## Limitaciones conocidas antes de publicar
 
-Utiliza únicamente grabaciones propias o muestras para las que tengas autorización expresa y legal. No presentes audio sintético como si fuera una grabación auténtica de otra persona.
+- El nombre de voz de TaskAGI se puede editar; debe corresponder a un nombre válido en el catálogo de la cuenta.
+- La cuota y disponibilidad de TaskAGI dependen del plan y del saldo/minutos de la cuenta.
+- La integración remota genera un MP3 por solicitud; exportación/concatenación de audiolibros largos y selección del catálogo completo de voces requieren una fase posterior.
+- La integración Kokoro depende de que Android exponga el motor instalado como TTS del sistema. No se afirma que el modelo Kokoro esté empaquetado dentro de esta APK.
+- La compilación CI no sustituye las pruebas de reproducción en un Galaxy S10+ físico.
+
+## Privacidad de audio
+
+Usa solo voces y grabaciones para las que tengas autorización. No presentes audio sintético como una grabación auténtica de otra persona.
