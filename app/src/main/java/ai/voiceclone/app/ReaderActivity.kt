@@ -143,8 +143,8 @@ class ReaderActivity : Activity(), TextToSpeech.OnInitListener {
         localTts?.stop()
         val sentences = splitSentences(text)
         sentences.forEachIndexed { index, sentence ->
-            val tagged = applyEmotion(sentence, index)
-            localTts?.speak(tagged, if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
+            // Kokoro/Android TTS recibe texto limpio; las etiquetas inline solo se envían a HyperVoice.
+            localTts?.speak(sentence, if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
                 Bundle(), "local-$index")
         }
         status.text = "Lectura local en cola: ${sentences.size} frases."
