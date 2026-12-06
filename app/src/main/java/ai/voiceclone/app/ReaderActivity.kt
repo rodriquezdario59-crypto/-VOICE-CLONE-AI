@@ -213,8 +213,8 @@ class ReaderActivity : Activity(), TextToSpeech.OnInitListener {
                 setDataSource(file.absolutePath)
                 setOnPreparedListener { it.start(); status.text = "Reproduciendo audio neuronal TaskAGI." }
                 setOnCompletionListener { status.text = "Audio TaskAGI terminado."; it.release(); remotePlayer = null }
-                setOnErrorListener { _, what, extra ->
-                    status.text = "Error al reproducir audio ($what/$extra)."; it.release(); remotePlayer = null; true
+                setOnErrorListener { player, what, extra ->
+                    status.text = "Error al reproducir audio ($what/$extra)."; player.release(); remotePlayer = null; true
                 }
                 prepareAsync()
             }
