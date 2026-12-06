@@ -3,15 +3,18 @@
     <queries>
         <package android:name="org.pockettts.android.engine" />
     </queries>
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
-        android:allowBackup="true"
-        android:label="CLON AI PRO"
+        android:allowBackup="false"
+        android:label="Natural Reader Neural"
         android:icon="@drawable/ic_voice_clone"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
         <activity android:name=".VoiceLibraryActivity" android:exported="false" />
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".ReaderActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
