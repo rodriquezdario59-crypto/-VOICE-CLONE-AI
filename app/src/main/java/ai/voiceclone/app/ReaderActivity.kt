@@ -144,6 +144,7 @@ class ReaderActivity : Activity(), TextToSpeech.OnInitListener {
         val sentences = splitSentences(text)
         sentences.forEachIndexed { index, sentence ->
             // Kokoro/Android TTS recibe texto limpio; las etiquetas inline solo se envían a HyperVoice.
+            // Evita que el motor local pronuncie literalmente las instrucciones emocionales.
             localTts?.speak(sentence, if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
                 Bundle(), "local-$index")
         }
